@@ -1,69 +1,134 @@
-<div class="ribbon">
-  <div class="ribbon-inner">
-    <div class="badge" title="Property">
-      <img
-        src="https://static.octopuscdn.com/constantine/constantine.svg"
-        alt="Logo"
-        width="26"
-        height="24"
-        class="d-inline-block align-text-top"
-      />
-      <div class="address">Flat B, 139 Newmarket Road, Cambridge, CB5 8HA</div>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Octopus Energy, home">
+    <img
+      src="https://static.octopuscdn.com/constantine/constantine.svg"
+      alt=""
+      width="30"
+      height="28"
+    />
+    <span>Energy overview</span>
+  </a>
+  <p class="property">Flat B, 139 Newmarket Road, Cambridge, CB5 8HA</p>
+</header>
+
+<main class="dashboard container">
+  <section class="page-heading" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">Electricity consumption</h1>
+      <p class="lede">Daily use and costs for your Cambridge home.</p>
     </div>
-    <!-- <div class="pill" title="Status">
-      <span class="spark"></span>
-      Live tracking <strong>ON</strong>
-    </div> -->
-  </div>
-</div>
-
-<!-- animated background blobs -->
-<div class="blob b1"></div>
-<div class="blob b2"></div>
-<div class="blob b3"></div>
-
-<main class="wrap">
-  <h1 class="title">Daily Electricity Consumption</h1>
-  <!-- <p class="subtitle">
-    A clean breakdown of your daily kWh usage and total cost (including standing charge), styled for
-    clarity and quick scanning.
-  </p> -->
-
-  <section class="card table-entrance">
-    <div class="card-head">
-      <div class="left">
-        <h2>Usage Table</h2>
-      </div>
-
-      <div class="actions">
-        <button class="btn" type="button">£{{ total() }}</button>
-        <button class="btn" type="button" (click)="exportToCSV()">Export CSV</button>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table aria-label="Daily electricity usage">
-        <thead>
-          <tr>
-            <th class="sn">S/N</th>
-            <th>Date</th>
-            <th>Consumption Unit (kWh)</th>
-            <th>Consumption Price (SC Inc.)</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (energy of energyBillsByDay(); track $index; let index = $index) {
-            <tr>
-              <td class="sn" data-label="S/N">{{ index + 1 }}</td>
-              <td data-label="Date">{{ energy.interval_start | date: 'longDate' }}</td>
-              <td class="kwh" data-label="Consumption (kWh)">{{ energy.consumption }}</td>
-              <td class="price" data-label="Price (SC Inc.)">
-                {{ energy.consumption | consumpionPrice: energy.interval_start }}
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <button class="button button-primary export-button" type="button" (click)="exportToCSV()">
+      Export CSV
+    </button>
   </section>
+
+  @if (loadError()) {
+    <p class="notice notice-error" role="alert">We couldn’t load your electricity records. Refresh to try again.</p>
+  } @else if (energyBillsByDay() === null) {
+    <p class="notice" role="status">Loading electricity records…</p>
+  } @else {
+    <section class="metrics" aria-label="Consumption summary">
+      <article class="metric metric-lead">
+        <h2>Total consumption</h2>
+        <p class="metric-value">{{ formatKwh(summary().total) }} <span>kWh</span></p>
+        <p class="metric-context">All available days</p>
+      </article>
+      <article class="metric">
+        <h2>Daily average</h2>
+        <p class="metric-value">{{ formatKwh(summary().average) }} <span>kWh</span></p>
+        <p class="metric-context">Across recorded days</p>
+      </article>
+      <article class="metric">
+        <h2>Electricity costs</h2>
+        <p class="metric-value">£{{ summary().cost.toFixed(2) }}</p>
+        <p class="metric-context">Unit rate and standing charge</p>
+      </article>
+      <article class="metric">
+        <h2>Highest day</h2>
+        @if (summary().highest) {
+          <p class="metric-value">{{ formatKwh(summary().highest.consumption) }} <span>kWh</span></p>
+          <p class="metric-context">{{ summary().highest.interval_start | date: 'd MMMM' }}</p>
+        } @else {
+          <p class="metric-value">Not recorded</p>
+          <p class="metric-context">No readings in this range</p>
+        }
+      </article>
+    </section>
+
+    <section class="chart-panel" aria-labelledby="chart-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="chart-title">Daily electricity use</h2>
+          <p class="section-note">Consumption by day, in kilowatt-hours.</p>
+        </div>
+      </div>
+
+      @if (allBills().length) {
+        <figure class="chart-figure">
+          <svg
+            class="usage-chart"
+            viewBox="0 0 900 260"
+            role="img"
+            [attr.aria-label]="chartDescription()"
+            preserveAspectRatio="none"
+          >
+            <line x1="52" y1="28" x2="52" y2="220" class="axis-line" />
+            <line x1="52" y1="220" x2="876" y2="220" class="axis-line" />
+            @for (tick of chartTicks(); track tick.value) {
+              <line x1="52" [attr.y1]="tick.y" x2="876" [attr.y2]="tick.y" class="grid-line" />
+              <text x="42" [attr.y]="tick.y + 4" class="axis-label" text-anchor="end">{{ tick.value }}</text>
+            }
+            <polyline [attr.points]="chartPoints()" class="chart-line" />
+            @for (point of chartPointList(); track point.date) {
+              <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5" class="chart-point">
+                <title>{{ point.date | date: 'longDate' }}: {{ formatKwh(point.consumption) }} kWh</title>
+              </circle>
+            }
+            <text x="52" y="250" class="axis-label">{{ chartStart() | date: 'd MMM' }}</text>
+            <text x="876" y="250" class="axis-label" text-anchor="end">{{ chartEnd() | date: 'd MMM' }}</text>
+          </svg>
+          <figcaption class="chart-caption">
+            <span class="legend-mark" aria-hidden="true"></span>
+            Electricity consumption
+          </figcaption>
+        </figure>
+      } @else {
+        <p class="empty-state">No electricity readings are available for this date range.</p>
+      }
+    </section>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="section-heading history-heading">
+        <div>
+          <h2 id="history-title">Consumption history</h2>
+          <p class="section-note">{{ allBills().length }} recorded days</p>
+        </div>
+      </div>
+      @if (allBills().length) {
+        <div class="table-wrap" tabindex="0" aria-label="Scrollable consumption history">
+          <table>
+            <caption class="visually-hidden">Daily electricity consumption and cost</caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Consumption</th>
+                <th scope="col">Cost including standing charge</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (energy of displayBills(); track energy.interval_start; let index = $index) {
+                <tr>
+                  <td data-label="Date"><time [attr.datetime]="energy.interval_start">{{ energy.interval_start | date: 'longDate' }}</time></td>
+                  <td class="number" data-label="Consumption">{{ energy.consumption }} <span>kWh</span></td>
+                  <td class="number" data-label="Cost including standing charge">{{ energy.consumption | consumpionPrice: energy.interval_start }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">Your daily records will appear here when available.</p>
+      }
+    </section>
+  }
 </main>

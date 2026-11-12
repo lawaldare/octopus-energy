@@ -1,0 +1,22 @@
+{
+  "scanned": "2026-11-12",
+  "findings": {
+    "fonts": "Sky and Ginto local font files in public/assets/fonts; src/styles.scss",
+    "palette": "Existing navy and glass palette in src/styles.scss, user modified Sky font preserved",
+    "motion": "CSS keyframe motion in src/styles.scss, replaced with restrained control transitions",
+    "spacing": "No shared scale; Hallmark scale in tokens.css",
+    "framework": "Angular 21 standalone root component; one route-less dashboard"
+  },
+  "preserve": [
+    "Sky body font and local font assets",
+    "Octopus Energy service, API integration and meter data",
+    "Existing cutoff, tariff calculation and consumption price pipe",
+    "CSV export and dashboard shell identity"
+  ],
+  "introduce": [
+    "Console theme adapted to the requested navy, violet and teal palette",
+    "Calculated summary metrics and SVG time-series chart",
+    "Full fetched record set used for summary, chart and history",
+    "Responsive accessible history table and loading/error/empty states"
+  ]
+}

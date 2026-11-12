@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { EnergyService } from './energy';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { catchError, map, of } from 'rxjs';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ConsumptionPricePipe } from './energy-pipe';
 import { DownloadFileTypeService } from './download-file-type.service';
@@ -21,6 +21,7 @@ export class App {
   private readonly consumpionPricePipe = inject(ConsumptionPricePipe);
   private readonly datePipe = inject(DatePipe);
   private readonly downloadFileTypeService = inject(DownloadFileTypeService);
+  public readonly loadError = signal(false);
   public readonly energyBillsByDay = toSignal(
     this.energyService.getEnergyBillsByDay().pipe(
       map((data: any) => {
@@ -28,8 +29,81 @@ export class App {
           (bill: any) => new Date(bill.interval_start).getTime() >= this.NEW_DATE_START.getTime(),
         );
       }),
+      catchError(() => {
+        this.loadError.set(true);
+        return of(null);
+      }),
+    ),
+    { initialValue: null },
+  );
+
+  public readonly allBills = computed(() => this.energyBillsByDay() ?? []);
+
+  public readonly displayBills = computed(() =>
+    [...this.allBills()].sort(
+      (a: any, b: any) => new Date(b.interval_start).getTime() - new Date(a.interval_start).getTime(),
     ),
   );
+
+  public readonly summary = computed(() => {
+    const bills = this.allBills();
+    const total = bills.reduce((sum: number, bill: any) => sum + Number(bill.consumption), 0);
+    const cost = bills.reduce(
+      (sum: number, bill: any) => sum + UNIT_RATE * Number(bill.consumption) + STANDING_CHARGE,
+      0,
+    );
+    const highest = bills.reduce(
+      (max: any, bill: any) => (!max || Number(bill.consumption) > Number(max.consumption) ? bill : max),
+      null,
+    );
+    return { total, average: bills.length ? total / bills.length : 0, cost, highest };
+  });
+
+  private readonly chartData = computed(() =>
+    [...this.allBills()].sort(
+      (a: any, b: any) => new Date(a.interval_start).getTime() - new Date(b.interval_start).getTime(),
+    ),
+  );
+
+  private readonly chartScale = computed(() => {
+    const max = Math.max(...this.allBills().map((bill: any) => Number(bill.consumption)), 1);
+    return Math.ceil(max / 3) * 3;
+  });
+
+  public readonly chartPointList = computed(() => {
+    const bills = this.chartData();
+    if (!bills.length) return [];
+    const max = this.chartScale();
+    return bills.map((bill: any, index: number) => ({
+      date: bill.interval_start,
+      consumption: Number(bill.consumption),
+      x: bills.length === 1 ? 464 : 52 + (index / (bills.length - 1)) * 824,
+      y: 220 - (Number(bill.consumption) / max) * 174,
+    }));
+  });
+
+  public readonly chartPoints = computed(() =>
+    this.chartPointList().map((point: any) => `${point.x},${point.y}`).join(' '),
+  );
+
+  public readonly chartTicks = computed(() => {
+    const step = this.chartScale() / 3;
+    return [0, 1, 2, 3].map((index) => ({ value: step * index, y: 220 - (index / 3) * 174 }));
+  });
+
+  public readonly chartStart = computed(() => this.chartData()[0]?.interval_start ?? new Date());
+  public readonly chartEnd = computed(
+    () => this.chartData().at(-1)?.interval_start ?? new Date(),
+  );
+
+  public readonly chartDescription = computed(() => {
+    const bills = this.chartData();
+    return `Daily electricity consumption from ${bills[0]?.interval_start ?? 'no readings'} to ${bills.at(-1)?.interval_start ?? 'no readings'}.`;
+  });
+
+  public formatKwh(value: number | string): string {
+    return Number(value).toFixed(2);
+  }
 
   public total = computed(() => {
     const bills = this.energyBillsByDay();

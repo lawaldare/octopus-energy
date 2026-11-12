@@ -1,0 +1,27 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "console",
+  "axes": "dark/grotesk-sans/violet-and-teal",
+  "hero": "kept app shell",
+  "nav": "octopus property bar",
+  "footer": "none",
+  "imagery": "product, live meter data",
+  "photos": [],
+  "entry": "single dashboard route",
+  "fingerprint": "signals-led/kpi-row/line-chart/history-table",
+  "sections": [
+   "property bar",
+   "consumption summary",
+   "daily chart",
+   "history"
+  ],
+  "signature": "daily electricity trace",
+  "waived": [],
+  "prompt": "Redesign an Angular electricity consumption dashboard with live records, charts, costs and export.",
+  "date": "2026-11-12"
+ }
+]
