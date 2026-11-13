@@ -15,7 +15,7 @@ export class ConsumptionPricePipe implements PipeTransform {
   // private readonly NEW_TARIFF_START = new Date('2026-03-31T00:00:00Z');
 
   transform(consumption: string, intervalStart: string): string {
-    const kwh = Number(parseFloat(consumption).toFixed(2));
+    const kwh = Number(parseFloat(consumption).toFixed(3));
 
     // Default to old tariff if date missing
     // const date = intervalStart ? new Date(intervalStart) : null;
