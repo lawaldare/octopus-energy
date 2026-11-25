@@ -23,7 +23,9 @@
   </section>
 
   @if (loadError()) {
-    <p class="notice notice-error" role="alert">We couldn’t load your electricity records. Refresh to try again.</p>
+    <p class="notice notice-error" role="alert">
+      We couldn’t load your electricity records. Refresh to try again.
+    </p>
   } @else if (energyBillsByDay() === null) {
     <p class="notice" role="status">Loading electricity records…</p>
   } @else {
@@ -46,7 +48,9 @@
       <article class="metric">
         <h2>Highest day</h2>
         @if (summary().highest) {
-          <p class="metric-value">{{ formatKwh(summary().highest.consumption) }} <span>kWh</span></p>
+          <p class="metric-value">
+            {{ formatKwh(summary().highest.consumption) }} <span>kWh</span>
+          </p>
           <p class="metric-context">{{ summary().highest.interval_start | date: 'd MMMM' }}</p>
         } @else {
           <p class="metric-value">Not recorded</p>
@@ -55,7 +59,7 @@
       </article>
     </section>
 
-    <section class="chart-panel" aria-labelledby="chart-title">
+    <!-- <section class="chart-panel" aria-labelledby="chart-title">
       <div class="section-heading">
         <div>
           <h2 id="chart-title">Daily electricity use</h2>
@@ -95,7 +99,7 @@
       } @else {
         <p class="empty-state">No electricity readings are available for this date range.</p>
       }
-    </section>
+    </section> -->
 
     <section class="history" aria-labelledby="history-title">
       <div class="section-heading history-heading">
@@ -107,7 +111,9 @@
       @if (allBills().length) {
         <div class="table-wrap" tabindex="0" aria-label="Scrollable consumption history">
           <table>
-            <caption class="visually-hidden">Daily electricity consumption and cost</caption>
+            <caption class="visually-hidden">
+              Daily electricity consumption and cost
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Date</th>
@@ -118,9 +124,17 @@
             <tbody>
               @for (energy of displayBills(); track energy.interval_start; let index = $index) {
                 <tr>
-                  <td data-label="Date"><time [attr.datetime]="energy.interval_start">{{ energy.interval_start | date: 'longDate' }}</time></td>
-                  <td class="number" data-label="Consumption">{{ energy.consumption }} <span>kWh</span></td>
-                  <td class="number" data-label="Cost including standing charge">{{ energy.consumption | consumpionPrice: energy.interval_start }}</td>
+                  <td data-label="Date">
+                    <time [attr.datetime]="energy.interval_start">{{
+                      energy.interval_start | date: 'longDate'
+                    }}</time>
+                  </td>
+                  <td class="number" data-label="Consumption">
+                    {{ energy.consumption }} <span>kWh</span>
+                  </td>
+                  <td class="number" data-label="Cost including standing charge">
+                    {{ energy.consumption | consumpionPrice: energy.interval_start }}
+                  </td>
                 </tr>
               }
             </tbody>

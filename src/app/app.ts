@@ -15,7 +15,7 @@ import { STANDING_CHARGE, UNIT_RATE } from './energy.constant';
   providers: [DatePipe, ConsumptionPricePipe],
 })
 export class App {
-  private readonly NEW_DATE_START = new Date('2026-10-23T00:00:00+01:00');
+  private readonly NEW_DATE_START = new Date('2026-11-23T00:00:00+01:00');
 
   private readonly energyService = inject(EnergyService);
   private readonly consumpionPricePipe = inject(ConsumptionPricePipe);
@@ -41,19 +41,22 @@ export class App {
 
   public readonly displayBills = computed(() =>
     [...this.allBills()].sort(
-      (a: any, b: any) => new Date(b.interval_start).getTime() - new Date(a.interval_start).getTime(),
+      (a: any, b: any) =>
+        new Date(b.interval_start).getTime() - new Date(a.interval_start).getTime(),
     ),
   );
 
   public readonly summary = computed(() => {
     const bills = this.allBills();
+    console.log(bills);
     const total = bills.reduce((sum: number, bill: any) => sum + Number(bill.consumption), 0);
     const cost = bills.reduce(
       (sum: number, bill: any) => sum + UNIT_RATE * Number(bill.consumption) + STANDING_CHARGE,
       0,
     );
     const highest = bills.reduce(
-      (max: any, bill: any) => (!max || Number(bill.consumption) > Number(max.consumption) ? bill : max),
+      (max: any, bill: any) =>
+        !max || Number(bill.consumption) > Number(max.consumption) ? bill : max,
       null,
     );
     return { total, average: bills.length ? total / bills.length : 0, cost, highest };
@@ -61,7 +64,8 @@ export class App {
 
   private readonly chartData = computed(() =>
     [...this.allBills()].sort(
-      (a: any, b: any) => new Date(a.interval_start).getTime() - new Date(b.interval_start).getTime(),
+      (a: any, b: any) =>
+        new Date(a.interval_start).getTime() - new Date(b.interval_start).getTime(),
     ),
   );
 
@@ -83,7 +87,9 @@ export class App {
   });
 
   public readonly chartPoints = computed(() =>
-    this.chartPointList().map((point: any) => `${point.x},${point.y}`).join(' '),
+    this.chartPointList()
+      .map((point: any) => `${point.x},${point.y}`)
+      .join(' '),
   );
 
   public readonly chartTicks = computed(() => {
@@ -92,9 +98,7 @@ export class App {
   });
 
   public readonly chartStart = computed(() => this.chartData()[0]?.interval_start ?? new Date());
-  public readonly chartEnd = computed(
-    () => this.chartData().at(-1)?.interval_start ?? new Date(),
-  );
+  public readonly chartEnd = computed(() => this.chartData().at(-1)?.interval_start ?? new Date());
 
   public readonly chartDescription = computed(() => {
     const bills = this.chartData();
