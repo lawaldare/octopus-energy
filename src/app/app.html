@@ -35,11 +35,11 @@
         <p class="metric-value">{{ formatKwh(summary().total) }} <span>kWh</span></p>
         <p class="metric-context">All available days</p>
       </article>
-      <article class="metric">
+      <!-- <article class="metric">
         <h2>Daily average</h2>
         <p class="metric-value">{{ formatKwh(summary().average) }} <span>kWh</span></p>
         <p class="metric-context">Across recorded days</p>
-      </article>
+      </article> -->
       <article class="metric">
         <h2>Electricity costs</h2>
         <p class="metric-value">£{{ summary().cost.toFixed(2) }}</p>

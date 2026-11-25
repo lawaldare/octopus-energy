@@ -106,7 +106,7 @@ export class App {
   });
 
   public formatKwh(value: number | string): string {
-    return Number(value).toFixed(2);
+    return Number(value).toFixed(1);
   }
 
   public total = computed(() => {
