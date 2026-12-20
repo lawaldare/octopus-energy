@@ -1,6 +1,7 @@
-/* Hallmark · shape: app screen · theme: Console adapted to navy, violet and teal · focus-visible, active and disabled states · v2.0.0 */
 .button:focus-visible,
 .brand:focus-visible,
+.segmented button:focus-visible,
+select:focus-visible,
 .table-wrap:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -20,28 +21,24 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-sm);
-  min-width: 0;
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
 
-.brand img {
-  flex: 0 0 auto;
-}
-
 .property,
 .lede,
 .section-note,
-.metric-context {
+.metric-context,
+.period-note,
+.insight-context,
+.tariff-annual,
+.tariff-note,
+.fine-print {
   color: var(--color-muted);
 }
 
 .property {
-  overflow: hidden;
-  max-width: 60%;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 14px;
 }
 
@@ -51,15 +48,32 @@
 }
 
 .page-heading,
-.section-heading {
+.section-heading,
+.toolbar,
+.toolbar-actions,
+.heading-actions {
   display: flex;
   align-items: center;
+  gap: var(--space-md);
+}
+
+.page-heading,
+.section-heading,
+.toolbar {
   justify-content: space-between;
-  gap: var(--space-lg);
 }
 
 .page-heading {
   margin-bottom: var(--space-xl);
+}
+
+.eyebrow {
+  margin-bottom: var(--space-xs);
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .page-heading h1 {
@@ -73,15 +87,21 @@
   font-size: 16px;
 }
 
-.button {
+.button,
+.segmented button,
+select {
   min-height: 44px;
-  padding: 0 var(--space-md);
   border: 1px solid var(--color-rule-2);
   border-radius: var(--radius-pill);
   background: var(--color-paper-2);
   color: var(--color-ink);
-  cursor: pointer;
+  font: inherit;
   font-size: 14px;
+}
+
+.button {
+  padding: 0 var(--space-md);
+  cursor: pointer;
   font-weight: 500;
   white-space: nowrap;
   transition:
@@ -90,23 +110,25 @@
     transform var(--dur-micro) var(--ease-out);
 }
 
+.button-small {
+  min-height: 40px;
+}
+
 .button-primary {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-ink);
 }
 
-.button:hover {
+.button:hover:not(:disabled) {
   border-color: var(--color-focus);
-  background: var(--color-paper-2);
 }
 
-.button-primary:hover {
-  border-color: var(--color-accent);
+.button-primary:hover:not(:disabled) {
   background: var(--color-accent-hover);
 }
 
-.button:active {
+.button:active:not(:disabled) {
   transform: translateY(1px);
 }
 
@@ -115,16 +137,62 @@
   opacity: 0.55;
 }
 
+.toolbar {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-sm);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--color-rule);
+  border-radius: calc(var(--radius-pill) + 4px);
+  background: var(--color-paper-3);
+}
+
+.segmented button {
+  min-height: 38px;
+  padding: 0 var(--space-md);
+  border-color: transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+
+.sort-label {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+select {
+  padding: 0 var(--space-sm);
+}
+
+.period-note {
+  margin-bottom: var(--space-lg);
+  font-size: 14px;
+}
+
+.period-note strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
 .metrics {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border-top: 1px solid var(--color-rule-2);
   border-bottom: 1px solid var(--color-rule);
 }
 
 .metric {
   min-width: 0;
-  padding: var(--space-lg) var(--space-lg);
+  padding: var(--space-lg);
   border-left: 1px solid var(--color-rule);
 }
 
@@ -137,22 +205,28 @@
 .metric-context {
   font-size: 14px;
   font-weight: 400;
-  letter-spacing: 0;
   line-height: 1.4;
+}
+
+.metric-value,
+.insight-value,
+.tariff-price {
+  color: var(--color-ink);
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
 }
 
 .metric-value {
   margin-top: var(--space-sm);
-  color: var(--color-ink);
-  font-family: var(--font-outlier);
-  font-size: clamp(1.6rem, 2.4vw, 2.15rem);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
-  line-height: 1.15;
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
   white-space: nowrap;
 }
 
-.metric-value span {
+.metric-value span,
+.insight-value span,
+.tariff-price span {
   color: var(--color-muted);
   font-family: var(--font-body);
   font-size: 14px;
@@ -163,13 +237,18 @@
   margin-top: var(--space-xs);
 }
 
-.chart-panel {
-  margin-top: var(--space-2xl);
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.panel {
   padding: var(--space-lg);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-card);
   background: var(--color-paper-2);
-  color: var(--color-ink);
 }
 
 .section-heading h2 {
@@ -182,61 +261,127 @@
   font-size: 14px;
 }
 
-.chart-figure {
-  margin: var(--space-lg) 0 0;
+.insight-value {
+  margin-top: var(--space-lg);
+  font-size: 2rem;
 }
 
-.usage-chart {
-  width: 100%;
-  height: 260px;
-  overflow: visible;
+.insight-context {
+  margin-top: var(--space-xs);
+  font-size: 14px;
 }
 
-.grid-line {
-  stroke: var(--color-rule);
-  stroke-width: 1;
+.mini-stats {
+  display: grid;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
 }
 
-.axis-line {
-  stroke: var(--color-rule-2);
-  stroke-width: 1;
-}
-
-.axis-label {
-  fill: var(--color-muted);
-  font-family: var(--font-outlier);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-.chart-line {
-  fill: none;
-  stroke: var(--color-chart);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.chart-point {
-  fill: var(--color-chart);
-  stroke: var(--color-paper-2);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.chart-caption {
+.mini-stats div,
+.tariff-details div {
   display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.mini-stats dt,
+.tariff-details dt {
   color: var(--color-muted);
+  font-size: 14px;
+}
+
+.mini-stats dd,
+.tariff-details dd {
+  color: var(--color-ink);
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mini-stats dd span {
+  display: block;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.tariff-panel {
+  margin-top: var(--space-xl);
+}
+
+.tariff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+}
+
+.tariff-card {
+  padding: var(--space-md);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-3);
+}
+
+.tariff-current {
+  border-color: var(--color-accent);
+}
+
+.tariff-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.tariff-heading h3 {
+  font-size: 16px;
+}
+
+.badge,
+.status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--color-rule-2);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.badge {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.tariff-price {
+  margin-top: var(--space-md);
+  font-size: 1.8rem;
+}
+
+.tariff-annual {
+  margin-top: var(--space-2xs);
   font-size: 13px;
 }
 
-.legend-mark {
-  width: 16px;
-  height: 2px;
-  background: var(--color-chart);
+.tariff-details {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
+}
+
+.tariff-note {
+  margin-top: var(--space-md);
+  font-size: 13px;
+}
+
+.fine-print {
+  margin-top: var(--space-md);
+  font-size: 13px;
 }
 
 .history {
@@ -288,6 +433,15 @@ tbody tr:hover {
   background: var(--color-paper-2);
 }
 
+.updating-row {
+  background: color-mix(in oklab, var(--color-accent) 8%, transparent);
+}
+
+.status-updating {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
 .number {
   font-family: var(--font-outlier);
   font-variant-numeric: tabular-nums;
@@ -310,6 +464,11 @@ tbody tr:hover {
   color: var(--color-ink);
 }
 
+.notice-error p {
+  margin-block: var(--space-sm) var(--space-md);
+  color: var(--color-muted);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -319,21 +478,20 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
-@media (max-width: 60rem) {
-  .metrics {
+@media (max-width: 70rem) {
+  .metrics,
+  .insight-grid,
+  .tariff-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .metric:nth-child(3) {
+    padding-left: 0;
     border-left: 0;
   }
 
   .metric:nth-child(n + 3) {
     border-top: 1px solid var(--color-rule);
-  }
-
-  .metric:nth-child(2n + 1) {
-    padding-left: 0;
   }
 }
 
@@ -343,54 +501,59 @@ tbody tr:hover {
     padding-inline: var(--gutter);
   }
 
-  .property {
-    max-width: 48%;
-    font-size: 12px;
-  }
-
-  .brand {
-    font-size: 14px;
-  }
-
   .dashboard {
     padding-top: var(--space-xl);
   }
 
-  .page-heading {
-    align-items: flex-start;
+  .page-heading,
+  .toolbar,
+  .toolbar-actions {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .page-heading {
-    flex-wrap: wrap;
+  .heading-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
-  .export-button {
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .segmented button {
+    padding-inline: var(--space-xs);
+  }
+
+  .sort-label {
+    margin-bottom: calc(var(--space-xs) * -1);
+  }
+
+  select,
+  .toolbar-actions .button {
     width: 100%;
   }
 
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .metrics,
+  .insight-grid,
+  .tariff-grid {
+    grid-template-columns: 1fr;
   }
 
-  .metric {
-    padding: var(--space-md) var(--space-sm);
-  }
-
+  .metric,
   .metric:first-child,
-  .metric:nth-child(2n + 1) {
-    padding-left: 0;
+  .metric:nth-child(3) {
+    padding: var(--space-md) 0;
+    border-left: 0;
   }
 
-  .metric-value {
-    font-size: 1.4rem;
+  .metric + .metric {
+    border-top: 1px solid var(--color-rule);
   }
 
-  .chart-panel {
+  .panel {
     padding: var(--space-md);
-  }
-
-  .usage-chart {
-    height: 220px;
   }
 
   table,

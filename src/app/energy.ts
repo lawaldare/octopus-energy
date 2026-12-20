@@ -1,5 +1,19 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+export interface EnergyBill {
+  consumption: number;
+  interval_start: string;
+  interval_end: string;
+}
+
+export interface EnergyConsumptionResponse {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: EnergyBill[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +28,7 @@ export class EnergyService {
   private readonly PERIOD_FROM = '2025-12-23';
   // private readonly GROUP_BY = 'month';
 
-  public getEnergyBillsByDay() {
+  public getEnergyBillsByDay(): Observable<EnergyConsumptionResponse> {
     const url = `${this.BASE_URL}${this.MPAN}/meters/${this.METER_SERIAL_NUMBER}/consumption/`;
     let params = new HttpParams();
     params = params.set('page_size', this.PAGE_SIZE);
@@ -24,10 +38,10 @@ export class EnergyService {
     const headers = new HttpHeaders({
       Authorization: `Basic ${btoa(`${this.API_KEY}:`)}`,
     });
-    return this.http.get(url, { headers, params });
+    return this.http.get<EnergyConsumptionResponse>(url, { headers, params });
   }
 
-  public getEnergyBillForTheMonth() {
+  public getEnergyBillForTheMonth(): Observable<EnergyConsumptionResponse> {
     const url = `${this.BASE_URL}${this.MPAN}/meters/${this.METER_SERIAL_NUMBER}/consumption/`;
     let params = new HttpParams();
     params = params.set('page_size', this.PAGE_SIZE);
@@ -36,6 +50,6 @@ export class EnergyService {
     const headers = new HttpHeaders({
       Authorization: `Basic ${btoa(`${this.API_KEY}:`)}`,
     });
-    return this.http.get(url, { headers, params });
+    return this.http.get<EnergyConsumptionResponse>(url, { headers, params });
   }
 }

@@ -8,107 +8,250 @@
     />
     <span>Energy overview</span>
   </a>
-  <p class="property">Flat B, 139 Newmarket Road, Cambridge, CB5 8HA</p>
+  <p class="property">Cambridge home</p>
 </header>
 
 <main class="dashboard container">
   <section class="page-heading" aria-labelledby="page-title">
     <div>
+      <p class="eyebrow">Octopus Energy</p>
       <h1 id="page-title">Electricity consumption</h1>
-      <p class="lede">Daily use and costs for your Cambridge home.</p>
+      <p class="lede">Daily use, costs and tariff estimates for your home.</p>
     </div>
-    <button class="button button-primary export-button" type="button" (click)="exportToCSV()">
-      Export CSV
-    </button>
+    <div class="heading-actions">
+      <button class="button" type="button" (click)="refresh()">Refresh</button>
+      <button
+        class="button button-primary"
+        type="button"
+        [disabled]="!displayBills().length"
+        (click)="exportToCSV()"
+      >
+        Export CSV
+      </button>
+    </div>
   </section>
 
   @if (loadError()) {
-    <p class="notice notice-error" role="alert">
-      We couldn’t load your electricity records. Refresh to try again.
-    </p>
+    <section class="notice notice-error" role="alert">
+      <h2>We couldn’t load your electricity records</h2>
+      <p>Check your connection, then refresh the page to try again.</p>
+      <button class="button" type="button" (click)="refresh()">Try again</button>
+    </section>
   } @else if (energyBillsByDay() === null) {
     <p class="notice" role="status">Loading electricity records…</p>
   } @else {
+    <section class="toolbar" aria-label="Dashboard controls">
+      <div class="segmented" aria-label="Choose period">
+        <button
+          type="button"
+          [class.active]="selectedPeriod() === '7'"
+          [attr.aria-pressed]="selectedPeriod() === '7'"
+          (click)="setPeriod('7')"
+        >
+          7 days
+        </button>
+        <button
+          type="button"
+          [class.active]="selectedPeriod() === '30'"
+          [attr.aria-pressed]="selectedPeriod() === '30'"
+          (click)="setPeriod('30')"
+        >
+          30 days
+        </button>
+        <button
+          type="button"
+          [class.active]="selectedPeriod() === 'all'"
+          [attr.aria-pressed]="selectedPeriod() === 'all'"
+          (click)="setPeriod('all')"
+        >
+          All
+        </button>
+      </div>
+
+      <div class="toolbar-actions">
+        <label class="sort-label" for="sort-order">Sort history</label>
+        <select id="sort-order" [value]="sortOrder()" (change)="setSortOrder($event)">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="highest">Highest use</option>
+          <option value="lowest">Lowest use</option>
+        </select>
+        <button class="button button-small" type="button" (click)="copySummary()">
+          {{ copied() ? 'Copied' : 'Copy summary' }}
+        </button>
+      </div>
+    </section>
+
+    <p class="period-note">
+      Showing <strong>{{ periodLabel().toLowerCase() }}</strong>. The newest day is marked
+      “Updating” until its full report arrives at around 6pm the next day.
+    </p>
+
     <section class="metrics" aria-label="Consumption summary">
       <article class="metric metric-lead">
         <h2>Total consumption</h2>
         <p class="metric-value">{{ formatKwh(summary().total) }} <span>kWh</span></p>
-        <p class="metric-context">All available days</p>
+        <p class="metric-context">{{ summary().days }} complete days</p>
       </article>
-      <!-- <article class="metric">
+      <article class="metric">
         <h2>Daily average</h2>
         <p class="metric-value">{{ formatKwh(summary().average) }} <span>kWh</span></p>
-        <p class="metric-context">Across recorded days</p>
-      </article> -->
+        <p class="metric-context">About {{ formatKwh(summary().projectedAnnualKwh, 0) }} kWh a year</p>
+      </article>
       <article class="metric">
         <h2>Electricity costs</h2>
-        <p class="metric-value">£{{ summary().cost.toFixed(2) }}</p>
+        <p class="metric-value">{{ formatMoney(summary().cost) }}</p>
         <p class="metric-context">Unit rate and standing charge</p>
       </article>
       <article class="metric">
-        <h2>Highest day</h2>
-        @if (summary().highest) {
-          <p class="metric-value">
-            {{ formatKwh(summary().highest.consumption) }} <span>kWh</span>
-          </p>
-          <p class="metric-context">{{ summary().highest.interval_start | date: 'd MMMM' }}</p>
-        } @else {
-          <p class="metric-value">Not recorded</p>
-          <p class="metric-context">No readings in this range</p>
-        }
+        <h2>Projected monthly cost</h2>
+        <p class="metric-value">{{ formatMoney(summary().projectedMonthlyCost) }}</p>
+        <p class="metric-context">Based on this period’s average</p>
       </article>
     </section>
 
-    <!-- <section class="chart-panel" aria-labelledby="chart-title">
+    <section class="insight-grid" aria-label="Consumption insights">
+      <article class="panel insight-panel">
+        <div class="section-heading">
+          <div>
+            <h2>Latest complete day</h2>
+            <p class="section-note">Your most recent full daily report</p>
+          </div>
+        </div>
+        @if (latestCompleteBill()) {
+          <p class="insight-value">
+            {{ formatKwh(latestCompleteBill()!.consumption, 2) }} <span>kWh</span>
+          </p>
+          <p class="insight-context">
+            {{ latestCompleteBill()!.interval_start | date: 'EEEE d MMMM' }} ·
+            {{ latestCompleteBill()!.consumption | consumptionPrice }}
+          </p>
+        } @else {
+          <p class="empty-state">No complete daily report yet.</p>
+        }
+      </article>
+
+      <article class="panel insight-panel">
+        <div class="section-heading">
+          <div>
+            <h2>7-day trend</h2>
+            <p class="section-note">Compared with the previous 7 complete days</p>
+          </div>
+        </div>
+        @if (trend()) {
+          <p class="insight-value">{{ formatPercent(trend()!.change) }}</p>
+          <p class="insight-context">
+            {{ formatKwh(trend()!.latestAverage) }} kWh a day, previously
+            {{ formatKwh(trend()!.previousAverage) }} kWh
+          </p>
+        } @else {
+          <p class="empty-state">More complete days are needed for a trend.</p>
+        }
+      </article>
+
+      <article class="panel insight-panel">
+        <div class="section-heading">
+          <div>
+            <h2>Highest and lowest</h2>
+            <p class="section-note">Within the selected period</p>
+          </div>
+        </div>
+        @if (summary().highest && summary().lowest) {
+          <dl class="mini-stats">
+            <div>
+              <dt>Highest</dt>
+              <dd>
+                {{ formatKwh(summary().highest!.consumption) }} kWh
+                <span>{{ summary().highest!.interval_start | date: 'd MMM' }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Lowest</dt>
+              <dd>
+                {{ formatKwh(summary().lowest!.consumption) }} kWh
+                <span>{{ summary().lowest!.interval_start | date: 'd MMM' }}</span>
+              </dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="empty-state">No readings in this period.</p>
+        }
+      </article>
+
+      <article class="panel insight-panel">
+        <div class="section-heading">
+          <div>
+            <h2>Weekdays vs weekends</h2>
+            <p class="section-note">Average daily consumption</p>
+          </div>
+        </div>
+        <dl class="mini-stats">
+          <div>
+            <dt>Weekdays</dt>
+            <dd>{{ formatKwh(weekdayWeekend().weekdayAverage) }} kWh</dd>
+          </div>
+          <div>
+            <dt>Weekends</dt>
+            <dd>{{ formatKwh(weekdayWeekend().weekendAverage) }} kWh</dd>
+          </div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="panel tariff-panel" aria-labelledby="tariff-title">
       <div class="section-heading">
         <div>
-          <h2 id="chart-title">Daily electricity use</h2>
-          <p class="section-note">Consumption by day, in kilowatt-hours.</p>
+          <h2 id="tariff-title">Tariff comparison</h2>
+          <p class="section-note">
+            Estimated from your selected period’s average of
+            {{ formatKwh(summary().average) }} kWh a day.
+          </p>
         </div>
       </div>
 
-      @if (allBills().length) {
-        <figure class="chart-figure">
-          <svg
-            class="usage-chart"
-            viewBox="0 0 900 260"
-            role="img"
-            [attr.aria-label]="chartDescription()"
-            preserveAspectRatio="none"
-          >
-            <line x1="52" y1="28" x2="52" y2="220" class="axis-line" />
-            <line x1="52" y1="220" x2="876" y2="220" class="axis-line" />
-            @for (tick of chartTicks(); track tick.value) {
-              <line x1="52" [attr.y1]="tick.y" x2="876" [attr.y2]="tick.y" class="grid-line" />
-              <text x="42" [attr.y]="tick.y + 4" class="axis-label" text-anchor="end">{{ tick.value }}</text>
-            }
-            <polyline [attr.points]="chartPoints()" class="chart-line" />
-            @for (point of chartPointList(); track point.date) {
-              <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5" class="chart-point">
-                <title>{{ point.date | date: 'longDate' }}: {{ formatKwh(point.consumption) }} kWh</title>
-              </circle>
-            }
-            <text x="52" y="250" class="axis-label">{{ chartStart() | date: 'd MMM' }}</text>
-            <text x="876" y="250" class="axis-label" text-anchor="end">{{ chartEnd() | date: 'd MMM' }}</text>
-          </svg>
-          <figcaption class="chart-caption">
-            <span class="legend-mark" aria-hidden="true"></span>
-            Electricity consumption
-          </figcaption>
-        </figure>
-      } @else {
-        <p class="empty-state">No electricity readings are available for this date range.</p>
-      }
-    </section> -->
+      <div class="tariff-grid">
+        @for (tariff of tariffComparison(); track tariff.name) {
+          <article class="tariff-card" [class.tariff-current]="tariff.current">
+            <div class="tariff-heading">
+              <h3>{{ tariff.name }}</h3>
+              @if (tariff.current) {
+                <span class="badge">Current</span>
+              }
+            </div>
+            <p class="tariff-price">{{ formatMoney(tariff.monthlyCost) }} <span>/ month</span></p>
+            <p class="tariff-annual">{{ formatMoney(tariff.annualCost) }} estimated a year</p>
+            <dl class="tariff-details">
+              <div>
+                <dt>Unit rate</dt>
+                <dd>{{ formatKwh(tariff.unitRate * 100, 2) }}p/kWh</dd>
+              </div>
+              <div>
+                <dt>Standing charge</dt>
+                <dd>{{ formatKwh(tariff.standingCharge * 100, 2) }}p/day</dd>
+              </div>
+              <div>
+                <dt>Exit fee</dt>
+                <dd>{{ tariff.exitFee ? formatMoney(tariff.exitFee) : 'None' }}</dd>
+              </div>
+            </dl>
+            <p class="tariff-note">{{ tariff.note }}</p>
+          </article>
+        }
+      </div>
+      <p class="fine-print">
+        Estimates only. Actual bills depend on how much electricity you use each day.
+      </p>
+    </section>
 
     <section class="history" aria-labelledby="history-title">
       <div class="section-heading history-heading">
         <div>
           <h2 id="history-title">Consumption history</h2>
-          <p class="section-note">{{ allBills().length }} recorded days</p>
+          <p class="section-note">{{ displayBills().length }} days shown</p>
         </div>
       </div>
-      @if (allBills().length) {
+
+      @if (displayBills().length) {
         <div class="table-wrap" tabindex="0" aria-label="Scrollable consumption history">
           <table>
             <caption class="visually-hidden">
@@ -117,23 +260,37 @@
             <thead>
               <tr>
                 <th scope="col">Date</th>
+                <th scope="col">Status</th>
                 <th scope="col">Consumption</th>
+                <th scope="col">Compared with average</th>
                 <th scope="col">Cost including standing charge</th>
               </tr>
             </thead>
             <tbody>
-              @for (energy of displayBills(); track energy.interval_start; let index = $index) {
-                <tr>
+              @for (energy of displayBills(); track energy.interval_start) {
+                <tr [class.updating-row]="energy.isUpdating">
                   <td data-label="Date">
-                    <time [attr.datetime]="energy.interval_start">{{
-                      energy.interval_start | date: 'longDate'
-                    }}</time>
+                    <time [attr.datetime]="energy.interval_start">
+                      {{ energy.interval_start | date: 'longDate' }}
+                    </time>
+                  </td>
+                  <td data-label="Status">
+                    <span class="status" [class.status-updating]="energy.isUpdating">
+                      {{ energy.isUpdating ? 'Updating' : 'Complete' }}
+                    </span>
                   </td>
                   <td class="number" data-label="Consumption">
-                    {{ energy.consumption }} <span>kWh</span>
+                    {{ formatKwh(energy.consumption, 3) }} <span>kWh</span>
+                  </td>
+                  <td class="number" data-label="Compared with average">
+                    @if (energy.isUpdating) {
+                      —
+                    } @else {
+                      {{ formatPercent(energy.differenceFromAverage) }}
+                    }
                   </td>
                   <td class="number" data-label="Cost including standing charge">
-                    {{ energy.consumption | consumpionPrice: energy.interval_start }}
+                    {{ formatMoney(energy.cost) }}
                   </td>
                 </tr>
               }
