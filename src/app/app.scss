@@ -144,7 +144,6 @@
 .metric-value {
   margin-top: var(--space-sm);
   color: var(--color-ink);
-  font-family: var(--font-outlier);
   font-size: clamp(1.6rem, 2.4vw, 2.15rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
@@ -154,7 +153,6 @@
 
 .metric-value span {
   color: var(--color-muted);
-  font-family: var(--font-body);
   font-size: 14px;
   letter-spacing: 0;
 }
@@ -204,7 +202,6 @@
 
 .axis-label {
   fill: var(--color-muted);
-  font-family: var(--font-outlier);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -289,13 +286,11 @@ tbody tr:hover {
 }
 
 .number {
-  font-family: var(--font-outlier);
   font-variant-numeric: tabular-nums;
 }
 
 .number span {
   color: var(--color-muted);
-  font-family: var(--font-body);
   font-size: 13px;
 }
 
@@ -436,7 +431,6 @@ tbody tr:hover {
   tbody td:not(:first-child)::before {
     content: attr(data-label);
     color: var(--color-muted);
-    font-family: var(--font-body);
     font-size: 12px;
   }
 }
