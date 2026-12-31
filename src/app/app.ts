@@ -5,7 +5,7 @@ import { catchError, map, of } from 'rxjs';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ConsumptionPricePipe } from './energy-pipe';
 import { DownloadFileTypeService } from './download-file-type.service';
-import { STANDING_CHARGE, UNIT_RATE } from './energy.constant';
+import { tariffForDate } from './energy.constant';
 
 @Component({
   selector: 'app-root',
@@ -50,10 +50,7 @@ export class App {
     const bills = this.allBills();
     console.log(bills);
     const total = bills.reduce((sum: number, bill: any) => sum + Number(bill.consumption), 0);
-    const cost = bills.reduce(
-      (sum: number, bill: any) => sum + UNIT_RATE * Number(bill.consumption) + STANDING_CHARGE,
-      0,
-    );
+    const cost = bills.reduce((sum: number, bill: any) => sum + this.dailyCost(bill), 0);
     const highest = bills.reduce(
       (max: any, bill: any) =>
         !max || Number(bill.consumption) > Number(max.consumption) ? bill : max,
@@ -105,6 +102,11 @@ export class App {
     return `Daily electricity consumption from ${bills[0]?.interval_start ?? 'no readings'} to ${bills.at(-1)?.interval_start ?? 'no readings'}.`;
   });
 
+  public dailyCost(bill: any): number {
+    const tariff = tariffForDate(bill.interval_start);
+    return tariff.unitRate * Number(bill.consumption) + tariff.standingCharge;
+  }
+
   public formatKwh(value: number | string): string {
     return Number(value).toFixed(1);
   }
@@ -112,17 +114,7 @@ export class App {
   public total = computed(() => {
     const bills = this.energyBillsByDay();
     if (!bills) return;
-    const sum = bills.reduce((acc: number, bill: any) => {
-      // let price = 0;
-      // if (new Date(bill.interval_start).getTime() >= this.NEW_TARIFF_START.getTime()) {
-      //   price = NEW_UNIT_RATE * bill.consumption + NEW_STANDING_CHARGE;
-      // } else {
-      //   price = OLD_UNIT_RATE * bill.consumption + OLD_STANDING_CHARGE;
-      // }
-      // return acc + price;
-      const price = UNIT_RATE * bill.consumption + STANDING_CHARGE;
-      return acc + price;
-    }, 0);
+    const sum = bills.reduce((acc: number, bill: any) => acc + this.dailyCost(bill), 0);
     return sum.toFixed(2);
   });
 

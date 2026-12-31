@@ -1,30 +1,18 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import {
-  NEW_UNIT_RATE,
-  OLD_UNIT_RATE,
-  NEW_STANDING_CHARGE,
-  OLD_STANDING_CHARGE,
-  UNIT_RATE,
-  STANDING_CHARGE,
-} from './energy.constant';
+import { CURRENT_TARIFF, tariffForDate } from './energy.constant';
 
 @Pipe({
   name: 'consumpionPrice',
 })
 export class ConsumptionPricePipe implements PipeTransform {
-  // private readonly NEW_TARIFF_START = new Date('2026-03-31T00:00:00Z');
-
   transform(consumption: string, intervalStart: string): string {
     const kwh = Number(parseFloat(consumption).toFixed(3));
 
-    // Default to old tariff if date missing
-    // const date = intervalStart ? new Date(intervalStart) : null;
-    // const isNewTariff = date ? date.getTime() >= this.NEW_TARIFF_START.getTime() : false;
-    // const unitRate = isNewTariff ? NEW_UNIT_RATE : OLD_UNIT_RATE;
-    // const standing = isNewTariff ? NEW_STANDING_CHARGE : OLD_STANDING_CHARGE;
+    // Price by the tariff live on the record's own date; fall back to the
+    // current tariff if the date is missing.
+    const tariff = intervalStart ? tariffForDate(intervalStart) : CURRENT_TARIFF;
 
-    // const total = unitRate * kwh + standing;
-    const total = UNIT_RATE * kwh + STANDING_CHARGE;
+    const total = tariff.unitRate * kwh + tariff.standingCharge;
     return `£${Number(total.toFixed(2))}`;
   }
 }
